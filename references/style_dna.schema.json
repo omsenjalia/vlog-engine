@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "edit.it Style DNA constraints (Flow A starter)",
+  "$comment": "Embed under timeline.style_dna.constraints. Rule = {field, comparator (<=,>=,==,range), threshold}. editit_qc.py deliver measures every field and prints measured value + pass/fail. Unmeasured fields fail loudly.",
+  "metrics_available": [
+    "aspect", "fps", "width", "height", "duration_s", "beats", "avg_beat_s", "max_beat_s",
+    "hook_s", "caption_words_max", "captions_coverage", "lufs_integrated", "lra_lu",
+    "true_peak_dbtp", "black_windows", "silence_windows", "trailing_black",
+    "first_frame_luma", "last_frame_luma", "max_beat_offset_frames"
+  ],
+  "type": "object",
+  "properties": {
+    "constraints": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["field", "comparator", "threshold"],
+        "properties": {
+          "field": {"type": "string", "enum": ["aspect","fps","width","height","duration_s","beats","avg_beat_s","max_beat_s","hook_s","caption_words_max","captions_coverage","lufs_integrated","lra_lu","true_peak_dbtp","black_windows","silence_windows","trailing_black","first_frame_luma","last_frame_luma","max_beat_offset_frames"]},
+          "comparator": {"type": "string", "enum": ["<=", ">=", "==", "range"]},
+          "threshold": {"type": ["number", "string", "boolean", "array"]},
+          "measurement": {"type": "string"},
+          "source_rule": {"type": "string"}
+        }
+      }
+    }
+  },
+  "examples": {
+    "longform_16x9": {
+      "constraints": {
+        "fps": {"field": "fps", "comparator": "==", "threshold": 60},
+        "loudness": {"field": "lufs_integrated", "comparator": "range", "threshold": [-14.5, -13.5]},
+        "true_peak": {"field": "true_peak_dbtp", "comparator": "<=", "threshold": -1.0},
+        "no_trailing_black": {"field": "trailing_black", "comparator": "==", "threshold": false},
+        "no_black_windows": {"field": "black_windows", "comparator": "<=", "threshold": 0},
+        "no_dead_air": {"field": "silence_windows", "comparator": "<=", "threshold": 0},
+        "hook_under_3s": {"field": "hook_s", "comparator": "<=", "threshold": 3.0},
+        "cut_sync": {"field": "max_beat_offset_frames", "comparator": "<=", "threshold": 5}
+      }
+    },
+    "shortform_9x16": {
+      "constraints": {
+        "fps": {"field": "fps", "comparator": "==", "threshold": 60},
+        "duration": {"field": "duration_s", "comparator": "range", "threshold": [55, 85]},
+        "caption_words_max": {"field": "caption_words_max", "comparator": "<=", "threshold": 3},
+        "captions_coverage": {"field": "captions_coverage", "comparator": ">=", "threshold": 0.90},
+        "loudness": {"field": "lufs_integrated", "comparator": "range", "threshold": [-14.5, -13.5]},
+        "true_peak": {"field": "true_peak_dbtp", "comparator": "<=", "threshold": -1.0},
+        "no_trailing_black": {"field": "trailing_black", "comparator": "==", "threshold": false}
+      }
+    }
+  }
+}
